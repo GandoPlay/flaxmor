@@ -1,6 +1,6 @@
 # Flaxmor: agent guide
 
-**Start here.** Read [`docs/adr/README.md`](docs/adr/README.md) and every ADR it lists, in order. They are the source of truth for what is built and why. Then read [`tasks/todo.md`](tasks/todo.md) for work in progress.
+**Start here.** Read [`docs/adr/README.md`](docs/adr/README.md) and every ADR it lists, in order. They are the source of truth for what is built and why.
 
 ## What this is
 
@@ -15,7 +15,6 @@ The user pastes a messy document into Open WebUI. Our FastAPI middleware extract
 - `middleware/tests/` holds the unit tests, which mock OpenAI at the HTTP layer.
 - `middleware/evals/` holds the evals against the real model: cases, documents, scorer, runner and results.
 - `docs/adr/` holds the architecture decision records.
-- `tasks/todo.md` holds the current plan and checklist.
 
 ## Commands
 

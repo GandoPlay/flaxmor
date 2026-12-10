@@ -11,8 +11,6 @@ Read these before changing anything. Together they describe what is built and wh
 | [0005](0005-operability.md) | Health, readiness, request logs and upstream errors | Accepted |
 | [0006](0006-incomplete-extraction.md) | Don't report an incomplete extraction as a success | Accepted |
 
-Work in progress and the next planned ADRs are in [`tasks/todo.md`](../../tasks/todo.md).
-
 ## Writing an ADR
 
 - **One decision per file.** Name it `NNNN-kebab-title.md`, numbered in sequence, and add a row to the table above.
