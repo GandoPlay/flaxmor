@@ -124,4 +124,5 @@ uv run pytest
 
 - Env vars configure Open WebUI until an admin saves a setting in Admin › Settings. From then on Open WebUI uses the value saved in Postgres and ignores the env var (`ENABLE_PERSISTENT_CONFIG`). After saving connection settings in the UI, change them there, or reset with `docker compose down -v`. The reset deletes all chats and users.
 - Decisions and context for contributors and agents are in [`docs/adr/`](docs/adr/README.md).
+- The Claude Code conversation that built this repo is in [`docs/claude-log/`](docs/claude-log/README.md).
 - Automatic chat titles and tags are turned off (ADR-0004), so chats stay "New Chat". Rename them by hand.

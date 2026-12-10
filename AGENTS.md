@@ -11,7 +11,6 @@ The user pastes a messy document into Open WebUI. Our FastAPI middleware extract
 - `docker-compose.yml` runs Postgres, the middleware and Open WebUI.
 - `middleware/app/` holds the FastAPI service.
 - `middleware/app/prompts/system.md` is the extraction system prompt (ADR-0002).
-- `SYSTEM_PROMPT.md` is the reviewer-facing copy of that prompt, with its rationale. When you edit `system.md`, update the copy too. `tests/test_system_prompt_doc.py` fails if they differ.
 - `docs/claude-log/` holds the Claude Code conversation that built this repo.
 - `middleware/tests/` holds the unit tests, which mock OpenAI at the HTTP layer.
 - `middleware/evals/` holds the evals against the real model: cases, documents, scorer, runner and results.
