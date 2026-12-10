@@ -1,0 +1,11 @@
+RIVERSIDE CLINICAL LAB          Report ID: RL-558210
+PATIENT: J. Ortiz      DOB 07/02/1981     Sex: M
+Collected: 2024-11-18 07:40
+
+TEST               RESULT     FLAG   REF RANGE
+HbA1c              6.9 %      H      <5.7
+Fasting glucose    131 mg/dL  H      70-99
+LDL cholesterol    1O8 mg/dL         <100
+Creatinine         0.9 mg/dL         0.7-1.3
+
+Ordering MD: Dr. K. Weiss

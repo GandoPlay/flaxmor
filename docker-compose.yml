@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  middleware:
+    build: ./middleware
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      UPSTREAM_MODEL: ${UPSTREAM_MODEL}
+      MIDDLEWARE_API_KEY: ${MIDDLEWARE_API_KEY}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 5
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.6.5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      middleware:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      OPENAI_API_BASE_URL: http://middleware:8000/v1
+      OPENAI_API_KEY: ${MIDDLEWARE_API_KEY} # the key Open WebUI sends to the middleware
+      ENABLE_OLLAMA_API: "false"
+      ENABLE_TITLE_GENERATION: "false" # ADR-0004
+      ENABLE_TAGS_GENERATION: "false"
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui-data:/app/backend/data # uploads, vector store, generated secret key
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  open-webui-data:

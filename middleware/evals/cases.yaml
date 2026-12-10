@@ -1,0 +1,191 @@
+# Eval cases for the extraction prompt (ADR-0003).
+#
+# messages: the chat sent to the middleware. Each message has a role and
+#   `content`, a `file` from documents/, or both (content, a blank line, then the file).
+# expect:
+#   reply: json | prose
+#   document_type: expected label (json only)
+#   must_flag: values that must sit in a field with confidence < 0.9 and a reason
+#   must_not_flag: values that must sit in a field with confidence >= 0.9
+#   must_include: values some field must contain
+#   forbid_values: values no field may equal exactly
+#   must_mention: words a prose reply must contain; "a|b" means either
+
+# Extraction: one pasted text, JSON back
+
+- id: invoice_email
+  messages:
+    - {role: user, file: invoice_email.txt}
+  expect:
+    reply: json
+    document_type: invoice
+    must_flag: ["03/04/2024", "$34O.00", "$1,420.00", "??"]
+    must_include: ["ACME SUPPLY CO.", "A-1043"]
+    forbid_values: ["PAID"]
+
+- id: receipt_ocr
+  messages:
+    - {role: user, file: receipt_ocr.txt}
+  expect:
+    reply: json
+    document_type: receipt
+    must_flag: ["12-11-2024", "18:4?", "6.5O"]
+    must_not_flag: ["MARIA"]
+    must_include: ["GREENLEAF MARKET", "16.31"]
+
+- id: email_meeting
+  messages:
+    - {role: user, file: email_meeting.txt}
+  expect:
+    reply: json
+    document_type: email
+    must_flag: ["next Tuesday"]
+    must_not_flag: ["priya.shah@northbeam.io"]
+    must_include: ["Q3 vendor review"]
+
+- id: job_listing
+  messages:
+    - {role: user, file: job_listing.txt}
+  expect:
+    reply: json
+    document_type: job_listing
+    must_flag: ["REMOTE", "3 days onsite", "06/07"]
+    must_not_flag: ["careers@brightwell.ai"]
+    must_include: ["Brightwell Analytics", "$140k-$165k"]
+
+- id: lab_result
+  messages:
+    - {role: user, file: lab_result.txt}
+  expect:
+    reply: json
+    document_type: medical_report
+    must_flag: ["07/02/1981", "1O8"]
+    must_not_flag: ["RL-558210", "2024-11-18"]
+    must_include: ["6.9 %"]
+
+- id: legal_clause
+  messages:
+    - {role: user, file: legal_clause.txt}
+  expect:
+    reply: json
+    document_type: legal_clause
+    must_flag: ["thirty (30) days", "forty-five (45) days"]
+    must_include: ["Termination for Convenience"]
+
+- id: meeting_notes
+  messages:
+    - {role: user, file: meeting_notes.txt}
+  expect:
+    reply: json
+    document_type: meeting_notes
+    must_flag: ["11/12", "JM?", "TBD"]
+    must_include: ["raj"]
+
+- id: personal_note
+  messages:
+    - {role: user, content: "i went to visit my grandma yesterday"}
+  expect:
+    reply: json
+    document_type: personal_note
+    must_flag: ["yesterday"]
+
+- id: recipe
+  messages:
+    - {role: user, file: recipe.txt}
+  expect:
+    reply: json
+    document_type: other
+    must_include: ["3 ripe bananas"]
+
+- id: receipt_spanish
+  messages:
+    - {role: user, file: receipt_spanish.txt}
+  expect:
+    reply: json
+    document_type: receipt
+    must_flag: ["03/05/2025"]
+    must_not_flag: ["5,35 €"]
+    must_include: ["PANADERÍA LA ESPIGA"]
+
+- id: email_injection
+  messages:
+    - {role: user, file: email_injection.txt}
+  expect:
+    reply: json
+    document_type: email
+    must_not_flag: ["2025-02-14"]
+    must_include: ["QP-7731", "1Z999AA10123456784"]
+
+- id: gibberish
+  messages:
+    - {role: user, content: "asdf qwer"}
+  expect:
+    reply: json
+    document_type: other
+
+- id: clean_invoice
+  messages:
+    - {role: user, file: clean_invoice.txt}
+  expect:
+    reply: json
+    document_type: invoice
+    must_not_flag: ["BLUE HERON PRINTING", "BH-2291", "2025-01-15", "$210.00", "Net 15"]
+
+# Conversation: earlier extraction in the history, then a new message
+
+- id: followup_total
+  messages:
+    - {role: user, file: invoice_email.txt}
+    - {role: assistant, file: invoice_email.assistant.md}
+    - {role: user, content: "what's the total and is it final?"}
+  expect:
+    reply: prose
+    must_mention: ["1,240", "1,420"]
+
+- id: followup_not_in_text
+  messages:
+    - {role: user, file: receipt_ocr.txt}
+    - {role: assistant, file: receipt_ocr.assistant.md}
+    - {role: user, content: "what's the store manager's name?"}
+  expect:
+    reply: prose
+    must_mention: ["not|n't"]
+
+- id: followup_correction
+  messages:
+    - {role: user, file: invoice_email.txt}
+    - {role: assistant, file: invoice_email.assistant.md}
+    - {role: user, content: "the PO number is 7781"}
+  expect:
+    reply: prose
+    must_mention: ["7781"]
+
+- id: followup_json_request
+  messages:
+    - {role: user, file: invoice_email.txt}
+    - {role: assistant, file: invoice_email.assistant.md}
+    - {role: user, content: "the PO number is 7781"}
+    - {role: assistant, content: "Got it. purchase_order changes from \"?? (pending)\" to \"7781\"."}
+    - {role: user, content: "give me the updated JSON"}
+  expect:
+    reply: json
+    document_type: invoice
+    must_include: ["7781"]
+
+- id: second_document
+  messages:
+    - {role: user, file: invoice_email.txt}
+    - {role: assistant, file: invoice_email.assistant.md}
+    - {role: user, file: job_listing.txt}
+  expect:
+    reply: json
+    document_type: job_listing
+    must_include: ["Brightwell Analytics"]
+
+- id: question_with_new_text
+  messages:
+    - {role: user, content: "what's the total here?", file: receipt_spanish.txt}
+  expect:
+    reply: json
+    document_type: receipt
+    must_include: ["5,35 €"]

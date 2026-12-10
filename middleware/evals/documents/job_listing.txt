@@ -1,0 +1,13 @@
+*** HIRING *** Senior Data Engineer - REMOTE (US)
+Brightwell Analytics | Full-time
+Comp: $140k-$165k + equity, DOE
+
+About the role
+You'll own our ingestion pipelines (Airflow, dbt, Snowflake). This is a hybrid role: 3 days onsite in our Austin office.
+
+Requirements
+- 5+ yrs data engineering
+- Python, SQL
+- Snowflake a plus
+
+Apply by 06/07 to careers@brightwell.ai

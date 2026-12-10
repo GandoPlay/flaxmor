@@ -1,0 +1,5 @@
+standup 11/12 - attendees: dana, raj, JM?, (lee out sick)
+- migration to new billing svc: raj, ETA end of sprint
+- fix flaky checkout test -> owner JM? deadline TBD
+- vendor contract renewal: dana to ping legal by fri
+- next standup moved to 9:30

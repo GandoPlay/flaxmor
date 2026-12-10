@@ -1,0 +1,15 @@
+[project]
+name = "flaxmor-middleware"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi", "uvicorn[standard]", "openai", "pydantic-settings"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+    "pyyaml>=6.0.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,12 @@
+BLUE HERON PRINTING
+INVOICE
+Invoice No: BH-2291
+Invoice Date: 2025-01-15
+Bill To: Lantern Books, 88 Pine Ave, Salem
+Description                 Qty   Unit      Amount
+Business cards (500)        2     $45.00    $90.00
+Flyers A5 (1000)            1     $120.00   $120.00
+Subtotal                                    $210.00
+Tax (0%)                                    $0.00
+Total Due                                   $210.00
+Payment Terms: Net 15
