@@ -7,8 +7,8 @@ Protocol: one piece at a time. Show the ADR + key code, wait for **next**, then 
 - [x] 3. ADR-0003 evals (moved up: ADR-0002 relies on them): 19 cases (13 extraction, 6 conversation), runner against the live middleware, score table
 - [x] 4. ADR-0004 turn off Open WebUI's automatic titles and tags (compose env); the prompt stays on every request
 - [x] 5. ADR-0005 operability: `/health`, `/ready`, JSON request logs, upstream error handling, compose healthchecks, unit tests
-- [ ] 7. ADR-0006 incomplete extraction (review P1): check `finish_reason` and the JSON block before reporting success; prose path unchanged
-- [ ] 8. Next prompt change (review P1): acceptance case is `invoice_email`. `$1,420.00` and `$1,240.00` must both get confidence < 0.7 with reasons naming each other. Needs paid eval runs, user's call
+- [x] 7. ADR-0006 incomplete extraction (review P1): check `finish_reason` and the JSON block before reporting success; prose path unchanged
+- [x] 8. Conflict flags (review P1): won't do. User decision, a take-home task kept simple, with no more eval runs. The known gap stays documented in ADR-0003.
 - [ ] 6. End to end in Open WebUI: paste → streamed JSON → follow-up, chat stays "New Chat" with no title/tag calls; refresh ADR index
 
 ## v0 (done)
@@ -24,3 +24,4 @@ Open WebUI 0.6.5 → FastAPI middleware → OpenAI, Postgres volume. See `docs/a
 - Piece 4: ADR-0004 accepted (user decision): `ENABLE_TITLE_GENERATION=false`, `ENABLE_TAGS_GENERATION=false` on open-webui; no middleware change. Verified effective values are `False` inside the container. Chats stay "New Chat" (frontend still asks; server declines).
 - Piece 5: ADR-0005 accepted, basic version per the user. `/ready` (free model lookup), one JSON log line per request with `outcome` (completed / upstream_error / client_disconnected / internal_error), timeout 504 vs other upstream errors 502, error chunk mid-stream, fixed 60 s timeout, middleware healthcheck + Open WebUI waits for healthy. 30 unit tests pass (incl. user's chunk-then-timeout log test, checked against a broken build). Live check with no OpenAI calls: healthy, JSON lines, request id echoed.
 - Review fixes (pasted review of `fb8eb4d`): eval runner records a stream error event as a failed case instead of crashing (test reproduces the old KeyError); root `SYSTEM_PROMPT.md` with rationale + exact prompt, guarded by a drift test; README walkthrough with the OCR receipt, real eval output and a follow-up. ADR-0006 proposed for the incomplete-extraction P1.
+- Piece 7: ADR-0006 accepted and implemented. A ```json reply counts as complete only with `finish_reason: "stop"` and a closed block that parses with `document_type` + `fields`. Otherwise an error chunk, or a 502 when not streamed, and `outcome: incomplete_extraction`. 34 tests pass, and the repro test fails on the old code.

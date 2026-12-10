@@ -118,6 +118,7 @@ uv run pytest
 - `GET /ready` reports whether OpenAI accepts the key and model. It uses a free model lookup and no tokens.
 - `docker compose logs middleware` shows one JSON line per request: request id, status, `outcome`, duration. Message text is never logged.
 - An OpenAI timeout (60 s) returns 504, and any other OpenAI error returns 502. A failure in the middle of a stream ends with an error chunk. See ADR-0005.
+- A JSON reply that was cut off, or isn't a complete `document_type` + `fields` object, ends with "Upstream LLM error: incomplete extraction" instead of looking finished. Prose replies aren't checked. See ADR-0006.
 
 ## Notes
 

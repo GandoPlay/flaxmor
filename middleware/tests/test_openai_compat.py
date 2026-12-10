@@ -14,6 +14,7 @@ from app.prompts import SYSTEM_PROMPT
 from app.request_log import JsonFormatter, logger
 
 API_KEY = "test-key"
+SSE = {"content-type": "text/event-stream"}
 AUTH = {"Authorization": f"Bearer {API_KEY}"}
 UPSTREAM_MODEL = "upstream-model"
 
@@ -28,13 +29,13 @@ COMPLETION = {
 }
 
 
-def sse_chunk(delta: str) -> bytes:
+def sse_chunk(delta: str, finish_reason: str | None = None) -> bytes:
     chunk = {
         "id": "chatcmpl-1",
         "object": "chat.completion.chunk",
         "created": 0,
         "model": UPSTREAM_MODEL,
-        "choices": [{"index": 0, "delta": {"content": delta}, "finish_reason": None}],
+        "choices": [{"index": 0, "delta": {"content": delta}, "finish_reason": finish_reason}],
     }
     return f"data: {json.dumps(chunk)}\n\n".encode()
 
@@ -224,3 +225,28 @@ def test_not_ready_when_openai_rejects_the_key(client, upstream):
 
     assert response.status_code == 503
     assert response.json() == {"status": "not_ready", "reason": "AuthenticationError"}
+
+
+def test_stream_cut_off_mid_extraction_ends_with_an_error(client, upstream, log_lines):
+    body = sse_chunk('```json\n{"document_type":') + b"data: [DONE]\n\n"
+    upstream.response = httpx.Response(200, headers=SSE, content=body)
+
+    response = chat(client, stream=True)
+
+    [line] = log_lines()
+    events = [event.removeprefix("data: ") for event in response.text.splitlines() if event]
+    assert json.loads(events[-2])["error"]["message"] == "Upstream LLM error: incomplete extraction"
+    assert events[-1] == "[DONE]"
+    assert (line["outcome"], line["level"]) == ("incomplete_extraction", "error")
+
+
+def test_complete_extraction_stream_is_logged_as_completed(client, upstream, log_lines):
+    block = '```json\n{\n  "document_type": "receipt",\n  "fields": []\n}\n```'
+    body = sse_chunk(block[:20]) + sse_chunk(block[20:], finish_reason="stop") + b"data: [DONE]\n\n"
+    upstream.response = httpx.Response(200, headers=SSE, content=body)
+
+    response = chat(client, stream=True)
+
+    [line] = log_lines()
+    assert '"error"' not in response.text
+    assert (line["outcome"], line["level"]) == ("completed", "info")

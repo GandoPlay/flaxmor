@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-ERROR_OUTCOMES = {"upstream_error", "internal_error"}
+ERROR_OUTCOMES = {"upstream_error", "incomplete_extraction", "internal_error"}
 
 
 class JsonFormatter(logging.Formatter):

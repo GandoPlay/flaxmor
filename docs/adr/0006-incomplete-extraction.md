@@ -1,6 +1,6 @@
 # ADR-0006: Don't report an incomplete extraction as a success
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-10
 
 ## Context
@@ -30,6 +30,8 @@ The cause is in the streaming code (ADR-0005, decision 5). It treats any stream 
 
 ## Verification
 
-- Unit tests, with OpenAI mocked:
-  - A stream that ends after `{"document_type":` with no finish reason ends with an error chunk. Its log line has `outcome: "incomplete_extraction"`.
-  - A complete extraction with `finish_reason: "stop"` logs `completed` and has no error chunk.
+- **Unit tests** in `middleware/tests/test_openai_compat.py`, with OpenAI mocked. All 34 tests pass.
+  - **The review's repro.** A stream ends after `{"document_type":` with no finish reason. It now ends with the error chunk "Upstream LLM error: incomplete extraction" and then `[DONE]`. The log has `outcome: "incomplete_extraction"` and `level: "error"`. On the old code, this test fails because no error chunk is sent.
+  - **A complete extraction** split over two chunks, ending with `finish_reason: "stop"`, logs `completed` at `info` and has no error chunk.
+  - **Prose replies.** The existing prose streaming test has no finish reason and still passes unchanged.
+- **The local stack.** The middleware was rebuilt and is `healthy`. No OpenAI calls were made.
