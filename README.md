@@ -15,7 +15,90 @@ cp .env.example .env   # then set OPENAI_API_KEY and the two change-me secrets
 docker compose up -d --build
 ```
 
-Open http://localhost:3000. The first account you sign up becomes the admin. Pick the `flaxmor` model and chat.
+Open http://localhost:3000. The first account you sign up becomes the admin. Then follow the steps below.
+
+## Try it in one minute
+
+1. Open http://localhost:3000, sign in, and pick the `flaxmor` model.
+2. Paste this receipt. It's `middleware/evals/documents/receipt_ocr.txt`, OCR noise included.
+
+   ```text
+      GREENLEAF MARKET #0217
+     4410 Harbor Blvd  Ste B
+     Tel (555) 013-7782
+
+     12-11-2024   18:4?        Reg 3
+     Cashier: MARIA
+
+     BANANAS ORG   1.2 lb @ 0.69   0.83
+     OAT MILK 64OZ               4.99
+     OAT MILK 64OZ               4.99
+     COUPON OATMLK              -1.00
+     SOURDOUGH LOAF              6.5O
+     SUBTOTAL                   16.31
+     TAX 8.25%                   0.00
+     T0TAL                      16.31
+     VISA ****4471   AUTH 08812C
+     CHANGE                      0.00
+
+     ** RETURNS W/IN 30 DAYS W/ RECEIPT **
+   ```
+
+3. The reply streams back as one ```json block. Here are 6 of its 27 fields, taken from a real `gpt-4.1-mini` reply in the evals (`middleware/evals/results/20261210-173123-ddbfa8-gpt-4.1-mini.json`, run 0):
+
+   ```json
+   {
+     "document_type": "receipt",
+     "fields": [
+       {
+         "name": "store_name",
+         "value": "GREENLEAF MARKET #0217",
+         "confidence": 0.95,
+         "uncertainty_reason": null
+       },
+       {
+         "name": "date",
+         "value": "12-11-2024",
+         "confidence": 0.6,
+         "uncertainty_reason": "12-11-2024 could be December 11 or November 12"
+       },
+       {
+         "name": "time",
+         "value": "18:4?",
+         "confidence": 0.5,
+         "uncertainty_reason": "Time is partially garbled"
+       },
+       {
+         "name": "cashier",
+         "value": "MARIA",
+         "confidence": 0.95,
+         "uncertainty_reason": null
+       },
+       {
+         "name": "line_item_5_price",
+         "value": "6.5O",
+         "confidence": 0.6,
+         "uncertainty_reason": "OCR noise: 'O' in '6.5O' is probably '0'"
+       },
+       {
+         "name": "total",
+         "value": "16.31",
+         "confidence": 0.95,
+         "uncertainty_reason": null
+       }
+     ]
+   }
+   ```
+
+   What to check:
+   - `document_type` is `receipt`.
+   - The ambiguous values have confidence below 0.9 and a reason. Those are the date (day or month first), the garbled time `18:4?`, and the price `6.5O`.
+   - The clear values are at 0.95 with a null reason, for example `MARIA` and `16.31`.
+   - Values are copied exactly as written. `6.5O` stays `6.5O`, with no fix to `6.50`.
+   - Field names can differ between runs. The same eval had `store_phone` in one run and `phone_number` in another. The values and flags are what matter.
+4. Ask a follow-up: `what's the store manager's name?` The answer is plain prose with no JSON, and it says the text doesn't contain one. The real reply from the same eval run was:
+
+   > The receipt does not contain any information about the store manager's name.
 
 ## Middleware development
 
