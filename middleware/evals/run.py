@@ -34,7 +34,10 @@ async def ask(client: httpx.AsyncClient, case: Case) -> str:
         response.raise_for_status()
         async for line in response.aiter_lines():
             if line.startswith("data: ") and line != "data: [DONE]":
-                for choice in json.loads(line.removeprefix("data: "))["choices"]:
+                event = json.loads(line.removeprefix("data: "))
+                if "error" in event:
+                    return f"{reply}\n[stream failed: {event['error'].get('message')}]"
+                for choice in event["choices"]:
                     reply += choice["delta"].get("content") or ""
     return reply
 
